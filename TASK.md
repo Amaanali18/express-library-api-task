@@ -1,163 +1,136 @@
-# Task: Build a Library API
+# Task: Express.js Fundamentals
 
-A small library needs an API to manage its books and track who has borrowed them. The project is set up for you. Your job is to complete every `TODO` in the `src` folder.
-
-You will practise routing, middleware, validation, error handling, and reading and writing files with Node.js.
+Build a small server that manages a list of books. Write the code yourself in the files listed below, and test every route in Postman.
 
 ## Rules
 
 - Use only Node.js and Express. Do not install other packages.
-- Do not use a database or Mongoose. Store the data in the JSON file.
-- Use `fs/promises` with `async`/`await`, not `readFileSync` or `writeFileSync`.
-- Do not change anything in the `tests` folder.
+- Do not use a database or Mongoose. Use the array in `data/books.js`.
+- Set up the project by following [README.md](README.md).
 
-Follow the setup steps in [README.md](README.md) before you begin.
+## Files
 
-## The book object
+| File | What goes in it | Task |
+| --- | --- | --- |
+| `server.js` | Create the app, connect everything, start the server | 1, 3, 4, 5, 6 |
+| `routes/bookRoutes.js` | All `/books` routes | 2, 3, 4 |
+| `middleware/logger.js` | Request logger | 4 |
+| `middleware/validateBook.js` | Checks the book sent by the client | 4 |
+| `public/about.html` | A simple HTML page | 5 |
+| `middleware/notFound.js` | Handles unknown URLs | 6 |
+| `middleware/errorHandler.js` | Handles errors | 6 |
+| `data/books.js` | Sample books (provided, do not edit) | |
 
-```json
-{
-  "id": 1,
-  "title": "The Hobbit",
-  "author": "J. R. R. Tolkien",
-  "genre": "Fantasy",
-  "year": 1937,
-  "available": true,
-  "borrowedBy": null
-}
-```
+## Task 1: Create the server
 
-The server controls `id`, `available` and `borrowedBy`. If a client sends them when creating or updating a book, ignore them.
+**File:** `server.js`
 
-## Response format
+1. Create an Express app and start it on port 3000.
+2. Print a message in the terminal when the server starts.
+3. Add a `GET /` route that sends the text `Welcome to the Book Server`.
 
-Every response is JSON in one of these formats, except a successful delete, which has no body.
+**You will use:** `express()`, `app.get()`, `res.send()`, `app.listen()`
 
-```json
-{ "success": true, "data": {} }
-```
+## Task 2: Read books
 
-```json
-{ "success": false, "message": "Book not found" }
-```
+**Files:** `routes/bookRoutes.js`, `server.js`
 
-The book list also includes a `count`:
+1. Create a router and connect it in `server.js` so that all its URLs start with `/books`.
+2. `GET /books` returns all books as JSON.
+3. `GET /books?author=tolkien` returns only the books whose author contains that text. Ignore upper and lower case.
+4. `GET /books/:id` returns one book. If it does not exist, return status 404 and `{ "message": "Book not found" }`.
 
-```json
-{ "success": true, "count": 2, "data": [] }
-```
+**You will use:** `express.Router()`, `app.use()`, `req.query`, `req.params`, `res.status()`, `res.json()`
 
-Unless stated otherwise, you can choose the wording of error messages. Make them helpful.
+> Values in `req.params` are always strings, but the book ids are numbers.
 
-## Endpoints
+## Task 3: Add, update and delete books
 
-| Method | URL | Purpose | Success | Errors |
+**Files:** `routes/bookRoutes.js`, `server.js`
+
+1. In `server.js`, let the app read JSON request bodies.
+2. `POST /books` adds a book and returns it with status 201. The server creates the `id`, which must be unique.
+3. `PUT /books/:id` replaces the `title`, `author` and `year` of a book and returns the updated book. The `id` stays the same.
+4. `DELETE /books/:id` removes a book and returns `{ "message": "Book deleted" }`.
+5. `PUT` and `DELETE` return the same 404 as Task 2 if the book does not exist.
+
+**You will use:** `express.json()`, `req.body`, `router.post()`, `router.put()`, `router.delete()`
+
+## Task 4: Write middleware
+
+**Files:** `middleware/logger.js`, `middleware/validateBook.js`, `server.js`, `routes/bookRoutes.js`
+
+1. `logger` prints the method and URL of **every** request, for example `GET /books/1`.
+2. `validateBook` checks that `title`, `author` and `year` were all sent and that `year` is a number. If not, return status 400 and a helpful `message`.
+3. Use `validateBook` **only** on the `POST` and `PUT` routes.
+
+**You will use:** `(req, res, next)`, `next()`, `req.method`, `req.originalUrl`
+
+## Task 5: Serve a static page
+
+**Files:** `public/about.html`, `server.js`
+
+1. Write a short HTML page about yourself.
+2. Serve the `public` folder so that the page opens at `/about.html`.
+
+**You will use:** `express.static()`
+
+## Task 6: Handle errors
+
+**Files:** `middleware/notFound.js`, `middleware/errorHandler.js`, `server.js`
+
+1. `notFound` returns status 404 and `{ "message": "Route not found" }` for any unknown URL.
+2. `errorHandler` returns a JSON `message` with status `err.status`, or 500 if that is not set.
+3. In `server.js`, add a `GET /crash` route that throws an error, so that you can test your error handler.
+4. Add both middleware in the correct place in `server.js`. Be ready to explain why the order matters.
+
+**You will use:** `(err, req, res, next)`, `throw new Error()`
+
+## Test with Postman
+
+Restart the server, then send these requests in order to `http://localhost:3000`. For requests with a body, choose **Body > raw > JSON**.
+
+| # | Method | URL | Body | Expected result |
 | --- | --- | --- | --- | --- |
-| GET | `/api/books` | List books | 200 | 400 |
-| GET | `/api/books/stats` | Library totals | 200 | |
-| GET | `/api/books/:id` | Get one book | 200 | 404 |
-| POST | `/api/books` | Add a book | 201 | 400 |
-| PATCH | `/api/books/:id` | Update a book | 200 | 400, 404 |
-| DELETE | `/api/books/:id` | Delete a book | 204 | 404, 409 |
-| POST | `/api/books/:id/borrow` | Borrow a book | 200 | 400, 404, 409 |
-| POST | `/api/books/:id/return` | Return a book | 200 | 404, 409 |
+| 1 | GET | `/` | | 200, welcome text |
+| 2 | GET | `/books` | | 200, 3 books |
+| 3 | GET | `/books?author=tolkien` | | 200, only The Hobbit |
+| 4 | GET | `/books/1` | | 200, Wings of Fire |
+| 5 | GET | `/books/99` | | 404, Book not found |
+| 6 | POST | `/books` | A | 201, the new book with an `id` |
+| 7 | POST | `/books` | B | 400, validation message |
+| 8 | PUT | `/books/2` | A | 200, book 2 with the new details |
+| 9 | PUT | `/books/99` | A | 404, Book not found |
+| 10 | DELETE | `/books/3` | | 200, Book deleted |
+| 11 | GET | `/books/3` | | 404, Book not found |
+| 12 | GET | `/about.html` | | 200, your HTML page |
+| 13 | GET | `/unknown` | | 404, Route not found |
+| 14 | POST | `/books` | C | 400, JSON error message |
+| 15 | GET | `/crash` | | 500, JSON error message |
 
-## Part 1: File store (15 marks)
-
-File: `src/utils/fileStore.js`
-
-- `readBooks()` returns the array of books from the file. If the file does not exist, it returns `[]`. Any other error should be thrown.
-- `writeBooks(books)` saves the array as JSON indented with 2 spaces.
-
-## Part 2: Middleware (20 marks)
-
-Files: `src/middleware/logger.js`, `notFound.js`, `errorHandler.js` and `src/app.js`
-
-- **Logger:** print one line per request in the format `GET /api/books?genre=Fantasy 200 12ms`. Use `req.originalUrl`.
-- **Not found:** unknown URLs return 404 in the standard error format.
-- **Error handler:** use `err.status` if it is set. Otherwise return 500 with exactly the message `Internal server error`, and log the real error on the server.
-
-Register all three in `src/app.js`, in the correct order.
-
-## Part 3: CRUD (30 marks)
-
-Files: `src/routes/books.js`, `src/controllers/booksController.js` and `src/middleware/validateBook.js`
-
-- Build the list, get, create, update and delete endpoints.
-- A new book gets the highest existing `id` plus 1, or `1` if there are no books. It starts with `available: true` and `borrowedBy: null`.
-- An `id` that matches no book, including one like `abc`, returns 404.
-- Changes must still be there after you restart the server.
-
-**Validation rules**
-
-- `title`, `author` and `genre` must be strings that are not empty or only spaces.
-- `year` must be a whole number from 1000 to the current year. The string `"1965"` is not valid.
-- For POST, all four fields are required.
-- For PATCH, at least one of the four is required, and only the fields that were sent are changed.
-- Anything invalid returns 400 and saves nothing.
-
-## Part 4: Filters and stats (15 marks)
-
-`GET /api/books` accepts these optional query parameters, which can be combined:
-
-- `genre`: exact match, ignoring upper and lower case
-- `available`: `true` or `false`; any other value returns 400
-- `search`: matches part of the title or author, ignoring upper and lower case
-
-If nothing matches, return 200 with an empty list.
-
-`GET /api/books/stats` returns:
+**Body A** (valid)
 
 ```json
-{
-  "success": true,
-  "data": {
-    "total": 5,
-    "available": 3,
-    "borrowed": 2,
-    "byGenre": { "Biography": 1, "Fantasy": 2, "Technology": 2 }
-  }
-}
+{ "title": "Dune", "author": "Frank Herbert", "year": 1965 }
 ```
 
-## Part 5: Borrow and return (10 marks)
+**Body B** (missing fields)
 
-- **Borrow:** the body is `{ "borrowedBy": "Meera" }`, and the name must be a string that is not empty or only spaces. Set `available` to `false` and save the name. If the book is already borrowed, return 409.
-- **Return:** no body is needed. Set `available` to `true` and `borrowedBy` to `null`. If the book is not borrowed, return 409.
-- **Delete:** go back to your delete endpoint and return 409 if the book is currently borrowed.
-
-## Code quality (10 marks)
-
-- Clear names, and no large blocks of repeated code
-- Routes, controllers and middleware kept in their own files
-- Several small commits with meaningful messages
-
-## Checking your work
-
-Run `npm test`. To run a single part:
-
-```bash
-node --test --test-name-pattern="Part 1"
+```json
+{ "title": "Dune" }
 ```
 
-Also try the API yourself with Postman, Thunder Client or a similar tool. Using the API changes `data/books.json`. To restore the sample books:
+**Body C** (broken JSON, on purpose)
 
-```bash
-git restore --source=origin/main data/books.json
+```text
+{ "title": "Dune",
 ```
 
-## Bonus (no extra marks)
-
-These have no tests, and the existing tests must still pass.
-
-- Add pagination with `?page=1&limit=10`.
-- Add sorting with `?sort=year&order=desc`.
-- Two requests that save at the same time can overwrite each other's changes. Find out why, and fix it.
+Also check that the terminal shows a log line for every request.
 
 ## Submission
 
-1. Check that `npm test` passes, or note in your README which parts are incomplete.
-2. Push your work to a repository on your own GitHub account. Do not commit `node_modules`.
-3. Send the repository link to your instructor.
+1. Push your code to your own GitHub account. Do not upload `node_modules`.
+2. Send the repository link to your instructor.
 
-You should be able to explain any line of code you submit.
+Make sure you can explain every line you submit.

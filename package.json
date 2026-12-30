@@ -1,13 +1,12 @@
 {
   "name": "express-library-api-task",
   "version": "1.0.0",
-  "description": "Student task: build a Library API with Node.js and Express",
+  "description": "Student task: Express.js fundamentals",
   "private": true,
-  "main": "src/server.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch-path=./src src/server.js",
-    "test": "node --test"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
   "engines": {
     "node": ">=22"
