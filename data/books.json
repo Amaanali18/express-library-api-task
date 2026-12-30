@@ -1,0 +1,7 @@
+[
+  { "id": 1, "title": "Wings of Fire", "author": "A. P. J. Abdul Kalam", "genre": "Biography", "year": 1999, "available": true, "borrowedBy": null },
+  { "id": 2, "title": "The Hobbit", "author": "J. R. R. Tolkien", "genre": "Fantasy", "year": 1937, "available": true, "borrowedBy": null },
+  { "id": 3, "title": "Clean Code", "author": "Robert C. Martin", "genre": "Technology", "year": 2008, "available": false, "borrowedBy": "Aarav" },
+  { "id": 4, "title": "The Pragmatic Programmer", "author": "Andrew Hunt and David Thomas", "genre": "Technology", "year": 1999, "available": true, "borrowedBy": null },
+  { "id": 5, "title": "Harry Potter and the Philosopher's Stone", "author": "J. K. Rowling", "genre": "Fantasy", "year": 1997, "available": false, "borrowedBy": "Meera" }
+]
